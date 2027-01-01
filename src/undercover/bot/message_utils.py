@@ -8,6 +8,7 @@ from aiogram.types import (
     InputFile,
     InputMediaPhoto,
     Message,
+    RichBlockPhoto,
 )
 
 from undercover.log import get_logger
@@ -78,6 +79,10 @@ def as_photo(image: bytes | str, filename: str) -> Photo:
 
 
 def photo_file_id(message: Message) -> str | None:
+    if message.rich_message:
+        for block in message.rich_message.blocks:
+            if isinstance(block, RichBlockPhoto) and block.photo:
+                return block.photo[-1].file_id
     return message.photo[-1].file_id if message.photo else None
 
 
@@ -96,3 +101,25 @@ async def _delete_quietly(bot: Bot, chat_id: int, message_id: int) -> None:
         await bot.delete_message(chat_id, message_id)
     except TelegramBadRequest as error:
         logger.info("message.delete_failed", message_id=message_id, reason=str(error))
+
+
+async def revise_card(
+    bot: Bot,
+    chat_id: int,
+    message_id: int,
+    photo_id: str | None,
+    caption: str,
+    keyboard: InlineKeyboardMarkup | None,
+) -> None:
+    if photo_id:
+        await bot.edit_message_media(
+            chat_id=chat_id,
+            message_id=message_id,
+            media=InputMediaPhoto(media=photo_id, caption=caption),
+            reply_markup=keyboard,
+        )
+    else:
+        # Sessions created before rich messages still have regular Telegram photos.
+        await bot.edit_message_caption(
+            chat_id=chat_id, message_id=message_id, caption=caption, reply_markup=keyboard
+        )

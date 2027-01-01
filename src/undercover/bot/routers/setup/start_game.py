@@ -23,7 +23,7 @@ def play(catalog: CachedCatalog, start_reveal: PhaseStarter) -> OnClick:
     ) -> None:
         draft = SetupDraft.read(dialog_manager)
         if draft.players_count is None or len(draft.names) != draft.players_count:
-            logger.warning("setup.draft_incomplete", draft=repr(draft))
+            logger.warning("setup.draft_incomplete")
             await restart(dialog_manager, SetupTexts.BROKEN_DRAFT)
             return
 
@@ -53,7 +53,7 @@ def play(catalog: CachedCatalog, start_reveal: PhaseStarter) -> OnClick:
             set_error(dialog_manager, empty_catalog_text(settings.category_ids))
             return
         except GameRulesError:
-            logger.exception("setup.draft_refused", chat_id=chat.id, draft=repr(draft))
+            logger.exception("setup.draft_refused", chat_id=chat.id)
             await restart(dialog_manager, SetupTexts.BROKEN_DRAFT)
             return
 

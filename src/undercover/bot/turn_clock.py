@@ -10,6 +10,7 @@ from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import InlineKeyboardMarkup
 
+from undercover.bot.message_utils import revise_card
 from undercover.game.models import GameSessionState
 from undercover.log import bind, get_logger, unbind_all
 from undercover.texts import countdown_line
@@ -143,11 +144,13 @@ class TurnClock:
         if state.current_message_id is None:
             return
         try:
-            await bot.edit_message_caption(
+            await revise_card(
+                bot,
+                photo_id=state.current_photo_id,
                 chat_id=state.chat_id,
                 message_id=state.current_message_id,
                 caption=timed_caption(view.caption, int(left.total_seconds()), state.turn_seconds),
-                reply_markup=view.keyboard,
+                keyboard=view.keyboard,
             )
         except TelegramAPIError as error:
             logger.warning(
