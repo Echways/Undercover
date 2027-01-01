@@ -6,7 +6,7 @@ from aiogram import BaseMiddleware
 from aiogram.types import CallbackQuery, Chat, Message, TelegramObject, Update, User
 from aiogram.types.update import UpdateTypeLookupError
 
-from undercover.log import bind, get_logger, preview, unbind_all
+from undercover.log import bind, get_logger, unbind_all
 
 logger = get_logger(__name__)
 
@@ -61,7 +61,6 @@ def describe_update(update: Update) -> dict[str, Any]:
     user = _user_of(event)
     if user is not None:
         context["user_id"] = user.id
-        context["user_name"] = user.username or user.full_name
 
     chat = _chat_of(event)
     if chat is not None:
@@ -74,12 +73,15 @@ def describe_update(update: Update) -> dict[str, Any]:
 
 def _payload_of(event: TelegramObject) -> dict[str, Any]:
     if isinstance(event, CallbackQuery):
-        payload: dict[str, Any] = {"callback_data": event.data}
+        payload: dict[str, Any] = {"callback_length": len(event.data or "")}
         if event.message is not None:
             payload["message_id"] = event.message.message_id
         return payload
     if isinstance(event, Message):
-        return {"message_id": event.message_id, "text": preview(event.text or event.caption)}
+        return {
+            "message_id": event.message_id,
+            "text_length": len(event.text or event.caption or ""),
+        }
     return {}
 
 

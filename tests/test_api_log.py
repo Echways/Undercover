@@ -111,7 +111,7 @@ def test_the_arguments_are_shrunk_to_readable_size() -> None:
     assert described["method"] == "SendPhoto"
     assert described["arg_chat_id"] == CHAT_ID
     assert described["arg_photo"] == "<BufferedInputFile role_0.jpg>"
-    assert described["arg_caption"] == f"{'а' * 160}…"
+    assert described["arg_caption"] == "<400 chars>"
     assert described["arg_reply_markup"] == "<1 inline buttons>"
 
 

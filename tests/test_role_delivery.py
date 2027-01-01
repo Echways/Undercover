@@ -1,5 +1,6 @@
 from typing import Final
 
+import pytest
 from aiogram.exceptions import TelegramForbiddenError
 from aiogram.methods import SendPhoto
 
@@ -83,3 +84,16 @@ def test_the_spy_card_differs_from_the_civilian_one() -> None:
     state = make_state()
 
     assert render_role_card(state.players[1], state) != render_role_card(state.players[0], state)
+
+
+async def test_render_failure_is_isolated(monkeypatch: pytest.MonkeyPatch) -> None:
+    def render(player: PlayerState, state: GameSessionState) -> bytes:
+        if player.order_index == 1:
+            raise OSError("font unavailable")
+        return render_role_card(player, state)
+
+    monkeypatch.setattr("undercover.bot.role_delivery.render_role_card", render)
+    session = FakeSession()
+    failed = await deliver_roles(make_bot(session), make_state())
+    assert [player.user_id for player in failed] == [20]
+    assert {call.chat_id for call in session.calls(SendPhoto)} == {10, 30}

@@ -65,6 +65,8 @@ async def _may_reset(
     game: GameSessionState | None,
     lobby: LobbyState | None,
 ) -> bool:
+    if chat.type == ChatType.PRIVATE:
+        return chat.id == user_id
     hosts = {holder.host_user_id for holder in (game, lobby) if holder is not None}
     return user_id in hosts or await _keeps_the_chat(bot, chat, user_id)
 

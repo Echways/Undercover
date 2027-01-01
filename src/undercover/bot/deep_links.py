@@ -8,7 +8,7 @@ JOIN_PAYLOAD_PREFIX: Final = "join_"
 
 RULES_PAYLOAD: Final = "rules"
 
-JOIN_PAYLOAD: Final = re.compile(rf"^{JOIN_PAYLOAD_PREFIX}(-?\d+)$")
+JOIN_PAYLOAD: Final = re.compile(rf"^{JOIN_PAYLOAD_PREFIX}(-?[0-9]{{1,20}})$")
 
 
 async def join_link(bot: Bot, chat_id: int) -> str:

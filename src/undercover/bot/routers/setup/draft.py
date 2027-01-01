@@ -4,7 +4,7 @@ from typing import Final, TypedDict, cast
 from aiogram_dialog import DialogManager
 from aiogram_dialog.widgets.kbd import ManagedMultiselect
 
-from undercover.bot.routers.setup.states import Setup
+from undercover.bot.setup_states import Setup
 from undercover.game.engine import offers_a_choice
 from undercover.game.settings import GameSettings
 from undercover.texts import Setup as SetupTexts

@@ -201,3 +201,13 @@ async def test_a_private_chat_has_no_admins_to_lean_on(table: Table) -> None:
 
 async def _never_expires(bot: Bot, turn: Turn) -> None:
     return None
+
+
+async def test_private_owner_can_clear_an_abandoned_setup(table: Table) -> None:
+    table.dialogs.opened_in(PRIVATE_CHAT_ID)
+
+    await table.send(user_id=PRIVATE_CHAT_ID, chat_id=PRIVATE_CHAT_ID, chat_type="private")
+
+    assert table.dialogs.is_empty
+    assert table.replies == [Reset.DONE]
+    assert not table.session.calls(GetChatMember)

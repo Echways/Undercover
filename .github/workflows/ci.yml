@@ -165,6 +165,10 @@ jobs:
           docker compose up -d postgres redis
           docker compose run --rm bot alembic upgrade head
           docker compose run --rm bot alembic check
+          for attempt in 1 2; do
+            docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U undercover -d undercover < deploy/demo.sql
+          done
+          test "$(docker compose exec -T postgres psql -U undercover -d undercover -Atc "SELECT count(*) FROM spy_hints")" = 6
           docker compose run --rm bot alembic downgrade base
 
       - name: Report

@@ -20,7 +20,7 @@ from undercover.bot.routers.setup.draft import (
     restart,
     set_error,
 )
-from undercover.bot.routers.setup.states import Setup
+from undercover.bot.setup_states import Setup
 from undercover.game.catalog import CachedCatalog
 from undercover.game.engine import secure_rng
 from undercover.game.nicknames import pick_nicknames
