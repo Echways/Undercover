@@ -124,6 +124,7 @@ class GameSessionState(BaseModel):
     discussion_cursor: int = Field(default=0, ge=0)
     discussion_round: int = Field(default=1, ge=1)
     current_message_id: int | None = None
+    current_photo_id: str | None = None
 
     turn_seconds: int = Field(default=0, ge=0)
     turn_deadline: datetime | None = None

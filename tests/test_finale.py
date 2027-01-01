@@ -12,7 +12,7 @@ from discussion_harness import (
     talking,
     words,
 )
-from fake_bot import CHAT_ID
+from fake_bot import CHAT_ID, callback_update
 from fake_words import WORD, pizza
 from undercover.bot.callbacks import FinalAction, FinalCB
 from undercover.game.models import GameStatus, Ruleset, Seating, Winner
@@ -353,3 +353,12 @@ async def test_a_broken_journal_leaves_the_case_without_a_number(table: Table) -
 
     assert table.games.stored.case_number is None
     assert table.games.stored.status is GameStatus.FINISHED
+
+
+async def test_a_forwarded_button_cannot_end_the_original_game(table: Table) -> None:
+
+    await talking(table)
+    data = table.card.callback_data(Buttons.SHOW_SPIES)
+    await table.dispatcher.feed_update(table.bot, callback_update(data, chat_id=CHAT_ID - 1))
+    assert table.games.stored.status is GameStatus.DISCUSSION
+    assert table.alerts[-1] == Errors.SESSION_NOT_FOUND

@@ -4,7 +4,7 @@ from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import InlineKeyboardMarkup
 
-from undercover.bot.message_utils import Photo, show_or_advance_card
+from undercover.bot.message_utils import Photo, photo_file_id, revise_card, show_or_advance_card
 from undercover.game.models import GameSessionState, Seating
 from undercover.log import get_logger
 
@@ -45,6 +45,7 @@ class SingleCardBoard:
         message = await show_or_advance_card(
             bot, state.chat_id, state.current_message_id, photo, caption, keyboard
         )
+        state.current_photo_id = photo_file_id(message) if message.rich_message else None
         return message.message_id
 
     async def revise(
@@ -69,6 +70,7 @@ class FeedBoard:
         /,
     ) -> int:
         message = await bot.send_photo(state.chat_id, photo, caption=caption, reply_markup=keyboard)
+        state.current_photo_id = photo_file_id(message) if message.rich_message else None
         return message.message_id
 
     async def revise(
@@ -82,11 +84,13 @@ class FeedBoard:
         if state.current_message_id is None:
             return
         try:
-            await bot.edit_message_caption(
+            await revise_card(
+                bot,
+                photo_id=state.current_photo_id,
                 chat_id=state.chat_id,
                 message_id=state.current_message_id,
                 caption=caption,
-                reply_markup=keyboard,
+                keyboard=keyboard,
             )
         except TelegramBadRequest as error:
             logger.info(

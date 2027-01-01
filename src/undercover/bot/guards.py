@@ -23,7 +23,7 @@ async def load_game_in_phase(
     denied: str = Errors.NOT_HOST,
 ) -> GameSessionState | None:
     state = await games.load(session_id)
-    if state is None:
+    if state is None or callback.message is None or callback.message.chat.id != state.chat_id:
         await ack(callback, Errors.SESSION_NOT_FOUND, show_alert=True)
         return None
     if state.status is not expected:

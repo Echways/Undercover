@@ -7,12 +7,14 @@ from aiogram.fsm.storage.redis import RedisStorage
 from aiogram.types import BotCommand, BotCommandScopeAllGroupChats
 from aiogram_dialog import setup_dialogs
 
+from undercover.bot.dialog_messages import DialogMessages
 from undercover.bot.errors import create_error_router
 from undercover.bot.middlewares.api_log import TelegramApiLogMiddleware
 from undercover.bot.middlewares.lobby import LobbyMiddleware
 from undercover.bot.middlewares.observability import UpdateLogMiddleware
 from undercover.bot.middlewares.throttling import ThrottlingMiddleware
 from undercover.bot.phases import TurnFlow
+from undercover.bot.rich import RichMessageMiddleware
 from undercover.bot.routers.discussion import create_discussion_router, start_discussion
 from undercover.bot.routers.finale import create_finale_router
 from undercover.bot.routers.lobby import create_lobby_router
@@ -41,6 +43,7 @@ def create_bot(settings: Settings) -> Bot:
         token=settings.bot_token.get_secret_value(),
         default=DefaultBotProperties(parse_mode=None),
     )
+    bot.session.middleware(RichMessageMiddleware())
     bot.session.middleware(TelegramApiLogMiddleware())
     return bot
 
@@ -67,15 +70,12 @@ def create_dispatcher(dependencies: AppDependencies) -> Dispatcher:
     flow = TurnFlow(keeper=keeper, start_voting=begin_voting)
     begin_discussion = partial(start_discussion, flow=flow)
 
-    lobby_guard = LobbyMiddleware()
-    for router in (
-        create_start_router(catalog),
-        create_lobby_router(catalog, begin_discussion),
-        create_reset_router(keeper),
-    ):
-        router.message.middleware(lobby_guard)
-        router.callback_query.middleware(lobby_guard)
-        dispatcher.include_router(router)
+    chat_guard = LobbyMiddleware()
+    dispatcher.message.middleware(chat_guard)
+    dispatcher.callback_query.middleware(chat_guard)
+    dispatcher.include_router(create_start_router(catalog))
+    dispatcher.include_router(create_lobby_router(catalog, begin_discussion))
+    dispatcher.include_router(create_reset_router(keeper))
     dispatcher.include_router(create_stats_router(open_stats))
     dispatcher.include_router(create_reveal_router(begin_discussion))
     dispatcher.include_router(create_discussion_router(flow))
@@ -86,7 +86,7 @@ def create_dispatcher(dependencies: AppDependencies) -> Dispatcher:
     dispatcher.include_router(create_setup_dialog(catalog, start_reveal))
     dispatcher.include_router(create_error_router())
 
-    setup_dialogs(dispatcher)
+    setup_dialogs(dispatcher, message_manager=DialogMessages())
     dispatcher.startup.register(_publish_commands)
     dispatcher.shutdown.register(keeper.clock.shutdown)
     return dispatcher

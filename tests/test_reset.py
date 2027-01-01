@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -211,3 +212,19 @@ async def test_private_owner_can_clear_an_abandoned_setup(table: Table) -> None:
     assert table.dialogs.is_empty
     assert table.replies == [Reset.DONE]
     assert not table.session.calls(GetChatMember)
+
+
+async def test_reset_waits_for_a_pending_turn_write(table: Table) -> None:
+    state = make_state(seating=Seating.GROUP)
+    await table.games.save(state)
+    async with (
+        asyncio.timeout(3),
+        asyncio.TaskGroup() as tasks,
+        table.keeper.locks.held(state.session_id),
+    ):
+        reset = tasks.create_task(table.send())
+        await asyncio.sleep(0)
+        assert not reset.done()
+        await table.games.save(state)
+    assert table.games.is_empty
+    assert table.replies == [Reset.DONE]

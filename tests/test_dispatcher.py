@@ -17,6 +17,7 @@ from undercover.bot.dispatcher import (
 from undercover.bot.middlewares.api_log import TelegramApiLogMiddleware
 from undercover.bot.middlewares.observability import UpdateLogMiddleware
 from undercover.bot.middlewares.throttling import ThrottlingMiddleware
+from undercover.bot.rich import RichMessageMiddleware
 from undercover.bot.turn_clock import TurnClock
 from undercover.di import AppDependencies, build_dependencies
 from undercover.redis.dialog_state import DIALOG_KEYS
@@ -212,3 +213,9 @@ def test_the_vote_is_registered_between_the_discussion_and_the_final_screen(
     names = [router.name for router in dispatcher.sub_routers]
 
     assert names.index("discussion") < names.index("voting") < names.index("finale")
+
+
+def test_bot_renders_rich_messages_before_api_logging() -> None:
+    bot = create_bot(settings_for())
+    chain = [type(layer) for layer in bot.session.middleware]
+    assert chain.index(RichMessageMiddleware) < chain.index(TelegramApiLogMiddleware)

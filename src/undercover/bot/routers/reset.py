@@ -46,8 +46,9 @@ def create_reset_router(keeper: TurnKeeper) -> Router:
             return
 
         if game is not None:
-            keeper.clock.stop(game.session_id)
-            await games.delete(game.session_id)
+            async with keeper.locks.held(game.session_id):
+                keeper.clock.stop(game.session_id)
+                await games.delete(game.session_id)
         if lobby is not None:
             await lobbies.delete(message.chat.id)
         await dialogs.clear(message.chat.id)
