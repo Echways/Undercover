@@ -109,6 +109,7 @@ def chat_admin(user_id: int) -> ChatMemberAdministrator:
         can_be_edited=False,
         is_anonymous=False,
         can_manage_chat=True,
+        can_send_welcome_messages=False,
         can_delete_messages=True,
         can_manage_video_chats=True,
         can_restrict_members=True,

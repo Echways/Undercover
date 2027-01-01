@@ -11,7 +11,7 @@ from aiogram.methods import Response, TelegramMethod
 from aiogram.methods.base import TelegramType
 from aiogram.types import InlineKeyboardMarkup, InputFile, ReplyKeyboardMarkup
 
-from undercover.log import get_logger, preview
+from undercover.log import get_logger
 
 logger = get_logger(__name__)
 
@@ -78,7 +78,7 @@ def summarize(value: object) -> Scalar:
     if isinstance(value, bool | int | float):
         return value
     if isinstance(value, str):
-        return preview(value)
+        return f"<{len(value)} chars>"
     if isinstance(value, InputFile):
         return f"<{type(value).__name__} {value.filename}>"
     if isinstance(value, InlineKeyboardMarkup):

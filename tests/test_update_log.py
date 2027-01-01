@@ -35,7 +35,8 @@ async def test_a_press_is_narrated_from_arrival_to_finish() -> None:
     arrival = entry(records, "update.received")
     assert arrival["update_id"] == 77
     assert arrival["update_type"] == "callback_query"
-    assert arrival["callback_data"] == "lobby:play"
+    assert arrival["callback_length"] == len("lobby:play")
+    assert "callback_data" not in arrival
     assert arrival["chat_id"] == CHAT_ID
     assert arrival["user_id"] == HOST_ID
     assert entry(records, "update.handled")["duration_ms"] >= 0
@@ -72,8 +73,8 @@ def test_an_unknown_update_still_gets_a_line() -> None:
     assert describe_update(Update(update_id=5)) == {"update_id": 5, "update_type": "unknown"}
 
 
-def test_a_long_message_is_trimmed() -> None:
-    trimmed = describe_update(message_update("а" * 500))["text"]
-
-    assert trimmed.endswith("…")
-    assert len(trimmed) < 500
+def test_message_content_stays_out_of_context() -> None:
+    context = describe_update(message_update("private words"))
+    assert context["text_length"] == len("private words")
+    assert "private words" not in str(context)
+    assert "user_name" not in context

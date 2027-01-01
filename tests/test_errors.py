@@ -58,7 +58,7 @@ async def test_the_traceback_reaches_the_log(bot: Bot, caplog: pytest.LogCapture
         await dispatcher_raising(BOOM).feed_update(bot, callback_update("press"))
 
     record = caplog.records[-1]
-    assert record.exc_info is not None
+    assert record.exc_info
     assert record.exc_info[1] is BOOM
 
 

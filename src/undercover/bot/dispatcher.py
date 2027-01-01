@@ -9,6 +9,7 @@ from aiogram_dialog import setup_dialogs
 
 from undercover.bot.errors import create_error_router
 from undercover.bot.middlewares.api_log import TelegramApiLogMiddleware
+from undercover.bot.middlewares.lobby import LobbyMiddleware
 from undercover.bot.middlewares.observability import UpdateLogMiddleware
 from undercover.bot.middlewares.throttling import ThrottlingMiddleware
 from undercover.bot.phases import TurnFlow
@@ -66,9 +67,15 @@ def create_dispatcher(dependencies: AppDependencies) -> Dispatcher:
     flow = TurnFlow(keeper=keeper, start_voting=begin_voting)
     begin_discussion = partial(start_discussion, flow=flow)
 
-    dispatcher.include_router(create_start_router(catalog))
-    dispatcher.include_router(create_lobby_router(catalog, begin_discussion))
-    dispatcher.include_router(create_reset_router(keeper))
+    lobby_guard = LobbyMiddleware()
+    for router in (
+        create_start_router(catalog),
+        create_lobby_router(catalog, begin_discussion),
+        create_reset_router(keeper),
+    ):
+        router.message.middleware(lobby_guard)
+        router.callback_query.middleware(lobby_guard)
+        dispatcher.include_router(router)
     dispatcher.include_router(create_stats_router(open_stats))
     dispatcher.include_router(create_reveal_router(begin_discussion))
     dispatcher.include_router(create_discussion_router(flow))

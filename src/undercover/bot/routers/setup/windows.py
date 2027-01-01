@@ -29,7 +29,7 @@ from undercover.bot.routers.setup.handlers import (
 )
 from undercover.bot.routers.setup.parsers import parse_name, parse_players_count
 from undercover.bot.routers.setup.start_game import play
-from undercover.bot.routers.setup.states import Setup
+from undercover.bot.setup_states import Setup
 from undercover.game.catalog import CachedCatalog
 from undercover.texts import Buttons
 from undercover.texts import Setup as SetupTexts

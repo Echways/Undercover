@@ -1,22 +1,22 @@
 [project]
 name = "undercover-bot"
 version = "0.1.0"
-description = "Undercover — Telegram-бот для игры в шпиона с одного телефона"
+description = "Undercover — Telegram-бот для игры в шпиона в группе или с одного телефона"
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
 license = "MIT"
 license-files = ["LICENSE"]
 
 dependencies = [
-    "aiogram[redis]==3.30.0",
+    "aiogram[redis]==3.34.0",
     "aiogram-dialog==2.6.0",
-    "SQLAlchemy[asyncio]==2.0.52",
-    "asyncpg==0.31.0",
-    "alembic==1.19.1",
-    "redis[hiredis]==7.4.1",
-    "pydantic==2.13.4",
-    "pydantic-settings==2.15.0",
-    "Pillow==12.3.0",
+    "SQLAlchemy[asyncio]==2.1.10",
+    "asyncpg==0.32.0",
+    "alembic==1.20.1",
+    "redis[hiredis]>=7.4.1,<8",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "Pillow==13.0.0",
     "structlog==26.1.0",
 ]
 
@@ -33,11 +33,11 @@ packages = [{ include = "undercover", from = "src" }]
 
 [tool.poetry.group.dev.dependencies]
 pytest = "9.2.0"
-pytest-asyncio = "1.4.1"
+pytest-asyncio = "1.5.0"
 pytest-cov = "7.1.0"
-testcontainers = { version = "4.15.0", extras = ["postgres", "redis"] }
-ruff = "0.17.3"
-mypy = "2.4.1"
+testcontainers = { version = "4.16.0", extras = ["postgres", "redis"] }
+ruff = "0.17.8"
+mypy = "2.5.0"
 
 [tool.alembic]
 script_location = "undercover.db:migrations"
@@ -49,6 +49,7 @@ file_template = "%%(year)d%%(month).2d%%(day).2d_%%(rev)s_%%(slug)s"
 testpaths = ["tests"]
 pythonpath = ["src", "tools"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 addopts = "--strict-markers --strict-config"
 markers = [
     "integration: требует Docker — поднимает одноразовые PostgreSQL и Redis",

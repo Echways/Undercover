@@ -8,7 +8,6 @@ from structlog.stdlib import BoundLogger
 from structlog.typing import Processor
 
 DEFAULT_LEVEL: Final = "INFO"
-PREVIEW_LIMIT: Final = 160
 
 TIMESTAMPER: Processor = structlog.processors.TimeStamper(fmt="iso", utc=True)
 
@@ -60,12 +59,6 @@ def bind(**fields: Any) -> None:
 
 def unbind_all() -> None:
     structlog.contextvars.clear_contextvars()
-
-
-def preview(text: str | None, limit: int = PREVIEW_LIMIT) -> str | None:
-    if text is None or len(text) <= limit:
-        return text
-    return f"{text[:limit]}…"
 
 
 def _render_chain(json_output: bool) -> Sequence[Processor]:

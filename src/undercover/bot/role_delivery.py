@@ -54,7 +54,13 @@ async def _deliver_one(bot: Bot, state: GameSessionState, player: PlayerState) -
         return False
 
     started = monotonic()
-    image = await asyncio.to_thread(render_role_card, player, state)
+    try:
+        image = await asyncio.to_thread(render_role_card, player, state)
+    except Exception:
+        logger.exception(
+            "roles.render_failed", session_id=state.session_id, order_index=player.order_index
+        )
+        return False
     logger.debug(
         "roles.card_rendered",
         session_id=state.session_id,
